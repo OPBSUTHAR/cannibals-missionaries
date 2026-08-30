@@ -11,11 +11,12 @@ function serializeState(state) {
 function findSolution() {
   const start = [3, 3, 1];
   const goal = [0, 0, 0];
-  const queue = [{ state: start, path: [start] }];
+  const queue = [[start]];
   const visited = new Set([serializeState(start)]);
 
   while (queue.length > 0) {
-    const { state, path } = queue.shift();
+    const path = queue.shift();
+    const state = path[path.length - 1];
     const [m, c, boat] = state;
 
     if (m === goal[0] && c === goal[1] && boat === goal[2]) {
@@ -41,16 +42,22 @@ function findSolution() {
         continue;
       }
 
-      if (!isValidBank(nm, nc)) {
-        continue;
-      }
+      const leftM = nm;
+      const leftC = nc;
+      const rightM = 3 - nm;
+      const rightC = 3 - nc;
 
-      const nextState = [nm, nc, nboat];
-      const key = serializeState(nextState);
+      const safeLeft = leftM === 0 || leftM >= leftC;
+      const safeRight = rightM === 0 || rightM >= rightC;
 
-      if (!visited.has(key)) {
-        visited.add(key);
-        queue.push({ state: nextState, path: [...path, nextState] });
+      if (safeLeft && safeRight) {
+        const nextState = [nm, nc, nboat];
+        const key = serializeState(nextState);
+
+        if (!visited.has(key)) {
+          visited.add(key);
+          queue.push([...path, nextState]);
+        }
       }
     }
   }
@@ -83,11 +90,13 @@ function renderStep(stepIndex) {
     return;
   }
 
+  const totalMoves = path.length - 1;
   const state = path[stepIndex];
   const [mLeft, cLeft, boat] = state;
   const mRight = 3 - mLeft;
   const cRight = 3 - cLeft;
 
+  document.getElementById('move-summary').textContent = `Total Crossings: ${totalMoves}`;
   document.getElementById('left-stats').textContent = `M: ${mLeft} | C: ${cLeft}`;
   document.getElementById('right-stats').textContent = `M: ${mRight} | C: ${cRight}`;
   renderPeople('left-people', mLeft, cLeft);
@@ -96,11 +105,23 @@ function renderStep(stepIndex) {
   const boatElement = document.getElementById('boat');
   const leftPosition = 14;
   const rightPosition = 74;
-  const boatX = boat === 1 ? leftPosition : rightPosition;
-  boatElement.style.left = `${boatX}%`;
-  boatElement.textContent = 'Boat';
+  boatElement.style.left = `${boat === 1 ? leftPosition : rightPosition}%`;
 
-  document.getElementById('step-label').textContent = `Step ${stepIndex + 1} of ${path.length}`;
+  const stepLabel = document.getElementById('step-label');
+  stepLabel.textContent = `Step ${stepIndex + 1} of ${path.length}`;
+
+  if (stepIndex === 0) {
+    document.getElementById('move-detail').textContent = `Initial State: All on Left Bank. Optimal Solution requires ${totalMoves} crossings.`;
+  } else {
+    const prevState = path[stepIndex - 1];
+    const prevM = prevState[0];
+    const prevC = prevState[1];
+    const prevBoat = prevState[2];
+    const dm = Math.abs(mLeft - prevM);
+    const dc = Math.abs(cLeft - prevC);
+    const direction = prevBoat === 1 ? 'Left ➔ Right' : 'Left ⬅ Right';
+    document.getElementById('move-detail').textContent = `Step ${stepIndex} of ${totalMoves} (${direction}): Moved ${dm} M and ${dc} C.`;
+  }
 
   const prevBtn = document.getElementById('prev-btn');
   const nextBtn = document.getElementById('next-btn');
@@ -127,6 +148,8 @@ let currentStep = 0;
 
 if (solutionPath.length === 0) {
   document.getElementById('step-label').textContent = 'No valid solution found';
+  document.getElementById('move-summary').textContent = 'Total Crossings: 0';
+  document.getElementById('move-detail').textContent = 'No valid solution found.';
 } else {
   document.getElementById('prev-btn').addEventListener('click', prevStep);
   document.getElementById('next-btn').addEventListener('click', nextStep);

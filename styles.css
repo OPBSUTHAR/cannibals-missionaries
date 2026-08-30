@@ -41,7 +41,7 @@ h1 {
   justify-content: center;
   align-items: center;
   gap: 12px;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
   flex-wrap: wrap;
 }
 
@@ -65,6 +65,19 @@ button:disabled {
   min-width: 140px;
   text-align: center;
   font-weight: 700;
+}
+
+.move-summary,
+.move-detail {
+  text-align: center;
+  font-size: 1rem;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.move-detail {
+  margin-bottom: 18px;
+  font-weight: 500;
 }
 
 .river-scene {
