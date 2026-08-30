@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Missionaries and Cannibals</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <h1>Missionaries and Cannibals</h1>
+
+      <div class="controls">
+        <button id="prev-btn" disabled>Previous Step</button>
+        <div id="step-label" class="step-label">Step 0 of 0</div>
+        <button id="next-btn">Next Step</button>
+      </div>
+
+      <div class="river-scene" aria-label="River crossing animation">
+        <div class="bank bank-left" id="bank-left">
+          <div class="bank-header">Left Bank</div>
+          <div class="bank-stats" id="left-stats">M: 3 | C: 3</div>
+          <div class="people" id="left-people"></div>
+        </div>
+
+        <div class="river" aria-hidden="true"></div>
+
+        <div class="bank bank-right" id="bank-right">
+          <div class="bank-header">Right Bank</div>
+          <div class="bank-stats" id="right-stats">M: 0 | C: 0</div>
+          <div class="people" id="right-people"></div>
+        </div>
+
+        <div id="boat" class="boat" aria-label="Boat">Boat</div>
+      </div>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
